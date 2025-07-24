@@ -7,17 +7,25 @@
   "client": [
     {
       "client_info": {
-        "mobilesdk_app_id": "1:695988236040:android:d87157aca681685a3f06bd",
+        "mobilesdk_app_id": "1:695988236040:android:04d15d10525015ee3f06bd",
         "android_client_info": {
-          "package_name": "com.example.my_first_app"
+          "package_name": "com.example.tracklit"
         }
       },
       "oauth_client": [
         {
-          "client_id": "695988236040-ig74nvcioliutlsajjt01up1kqgi4btb.apps.googleusercontent.com",
+          "client_id": "695988236040-cechm3a59bugrjrd85t94am0t2u9edhh.apps.googleusercontent.com",
           "client_type": 1,
           "android_info": {
-            "package_name": "com.example.my_first_app",
+            "package_name": "com.example.tracklit",
+            "certificate_hash": "cfbc1c270d60c1005253543e4dba26e548bc04ee"
+          }
+        },
+        {
+          "client_id": "695988236040-q20o6p5q5kolulqbqng512oe3lcl7g7o.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.example.tracklit",
             "certificate_hash": "825cd4b98bba49be217d16db734ecc5bb737c973"
           }
         },
