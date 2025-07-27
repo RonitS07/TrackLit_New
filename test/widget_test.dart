@@ -9,7 +9,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:my_first_app/main.dart'; // ⚠️ Change 'my_app' to your actual project name if different
+import 'package:tracklit/main.dart'; // ⚠️ Change 'my_app' to your actual project name if different
 
 void main() {
   testWidgets('Counter increments smoke test', (WidgetTester tester) async {

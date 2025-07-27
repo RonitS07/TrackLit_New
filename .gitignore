@@ -1,45 +1,85 @@
-# Miscellaneous
-*.class
-*.log
-*.pyc
-*.swp
-.DS_Store
-.atom/
-.build/
-.buildlog/
-.history
-.svn/
-.swiftpm/
-migrate_working_dir/
+# Flutter build outputs
+build/
+.dart_tool/
+.packages
+.flutter-plugins
+.flutter-plugins-dependencies
+.melos_tool/
+generated_plugin_registrant.dart
 
-# IntelliJ related
+# Android
+android/app/debug
+android/app/profile
+android/app/release
+android/.gradle/
+android/.idea/
+android/local.properties
+android/.settings/
+
+# iOS
+ios/.generated/
+ios/Flutter/Flutter.framework
+ios/Flutter/Flutter.podspec
+ios/Pods/
+ios/.symlinks/
+ios/Runner.xcworkspace/
+ios/Flutter/ephemeral/
+ios/.dart_tool/
+ios/Flutter/App.framework
+ios/build/
+ios/.idea/
+
+# macOS
+macos/
+
+# Windows
+windows/
+
+# Linux
+linux/
+
+# Web
+web/.dart_tool/
+web/build/
+
+# Firebase/Keys
+.env
+.env.*
+*.keystore
+*.jks
+*.p8
+*.pem
+*.key
+
+# VS Code
+.vscode/
+
+# IntelliJ / Android Studio
+.idea/
 *.iml
 *.ipr
 *.iws
-.idea/
 
-# The .vscode folder contains launch configuration and tasks you configure in
-# VS Code which you may wish to be included in version control, so this line
-# is commented out by default.
-#.vscode/
-
-# Flutter/Dart/Pub related
-**/doc/api/
-**/ios/Flutter/.last_build_id
-.dart_tool/
-.flutter-plugins
-.flutter-plugins-dependencies
+# Dart Pub
 .pub-cache/
 .pub/
-/build/
 
-# Symbolication related
+# Others
+*.log
+*.tmp
+*.swp
+*.lock
+*.DS_Store
+*.bak
+*.orig
+
+# Coverage
+coverage/
+*.lcov
+
+# Flutterfire config
+firebase_app_id_file.json
+firebase_options.dart
+
+# Symbol files
 app.*.symbols
-
-# Obfuscation related
-app.*.map.json
-
-# Android Studio will place build artifacts here
-/android/app/debug
-/android/app/profile
-/android/app/release

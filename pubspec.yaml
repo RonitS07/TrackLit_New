@@ -14,6 +14,11 @@ dependencies:
   lottie: ^2.7.0 
   logger: ^2.0.2 # Added for better logging as discussed
   workmanager: ^0.7.0 #For background
+  fluttertoast: ^8.2.4 
+  # android_alarm_manager_plus:
+  #   git:
+  #     url: https://github.com/TronaldDumpy/android_alarm_manager_plus
+  #     ref: flutter3_compatibility
 
   # BLE & permissions
   flutter_reactive_ble: ^5.0.2

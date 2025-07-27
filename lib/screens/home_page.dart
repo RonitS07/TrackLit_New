@@ -15,7 +15,14 @@ class HomePage extends StatefulWidget {
 class _HomePageState extends State<HomePage> {
   final User? user = FirebaseUtil.getCurrentUser();
 
+  @override
+  void initState() {
+    super.initState();
+    print('HomePage loaded. Current user: ${user?.email ?? 'Guest'}');
+  }
+
   Future<void> _handleLogout() async {
+    print('Logout button pressed');
     try {
       await FirebaseUtil.signOut();
 
@@ -23,6 +30,7 @@ class _HomePageState extends State<HomePage> {
       await prefs.setBool('onboarding_completed', false);
 
       if (mounted) {
+        print('Logout successful, navigating to SplashScreen');
         Navigator.pushAndRemoveUntil(
           context,
           MaterialPageRoute(builder: (_) => const SplashScreen()),
@@ -30,6 +38,7 @@ class _HomePageState extends State<HomePage> {
         );
       }
     } catch (e) {
+      print('Error during logout: ${e.toString()}');
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(content: Text('Error during logout: ${e.toString()}')),
@@ -50,6 +59,7 @@ class _HomePageState extends State<HomePage> {
             icon: const Icon(Icons.person),
             tooltip: 'Profile',
             onPressed: () {
+              print('Profile button pressed');
               Navigator.pushNamed(context, AppRoutes.profile);
             },
           ),
