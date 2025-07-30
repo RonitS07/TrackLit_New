@@ -15,7 +15,7 @@ android/.gradle/
 android/.idea/
 android/local.properties
 android/.settings/
-
+android/app/google-services.json
 # iOS
 ios/.generated/
 ios/Flutter/Flutter.framework
