@@ -79,7 +79,6 @@ coverage/
 
 # Flutterfire config
 firebase_app_id_file.json
-firebase_options.dart
 
 # Symbol files
 app.*.symbols
