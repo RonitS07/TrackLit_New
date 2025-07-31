@@ -1,8 +1,9 @@
-// lib/pages/ble_scanner.dart
+// lib/screens/ble_scanner.dart
 
 import 'package:flutter/material.dart';
 import 'package:flutter_reactive_ble/flutter_reactive_ble.dart';
 import 'package:permission_handler/permission_handler.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
 
 final flutterReactiveBle = FlutterReactiveBle();
 
@@ -18,16 +19,38 @@ class _BleScannerPageState extends State<BleScannerPage> {
   final TextEditingController _searchController = TextEditingController();
   String _searchText = "";
 
+  final Map<String, String> _allowedDevices = {}; // ⬅️ {mac_id: name}
+
   @override
   void initState() {
     super.initState();
-    _requestPermissionsAndStartScan();
+    _loadAllowedDevices().then((_) {
+      _requestPermissionsAndStartScan();
+    });
 
     _searchController.addListener(() {
       setState(() {
         _searchText = _searchController.text.toLowerCase();
       });
     });
+  }
+
+  /// Fetch devices: {mac_id: deviceName}
+  Future<void> _loadAllowedDevices() async {
+    try {
+      final snapshot = await FirebaseFirestore.instance
+          .collection('devices')
+          .get();
+      for (var doc in snapshot.docs) {
+        final mac = doc['mac_id']?.toString().toLowerCase();
+        final name = doc['name']?.toString();
+        if (mac != null && mac.isNotEmpty && name != null) {
+          _allowedDevices[mac] = name;
+        }
+      }
+    } catch (e) {
+      print("Error loading devices: $e");
+    }
   }
 
   Future<void> _requestPermissionsAndStartScan() async {
@@ -40,14 +63,17 @@ class _BleScannerPageState extends State<BleScannerPage> {
     flutterReactiveBle
         .scanForDevices(withServices: [], scanMode: ScanMode.lowLatency)
         .listen((device) {
-          setState(() {
-            final index = _devices.indexWhere((d) => d.id == device.id);
-            if (index >= 0) {
-              _devices[index] = device;
-            } else {
-              _devices.add(device);
-            }
-          });
+          final deviceMac = device.id.toLowerCase();
+          if (_allowedDevices.containsKey(deviceMac)) {
+            setState(() {
+              final index = _devices.indexWhere((d) => d.id == device.id);
+              if (index >= 0) {
+                _devices[index] = device;
+              } else {
+                _devices.add(device);
+              }
+            });
+          }
         });
   }
 
@@ -59,9 +85,9 @@ class _BleScannerPageState extends State<BleScannerPage> {
 
   List<DiscoveredDevice> get _filteredDevices {
     return _devices.where((d) {
-      final name = d.name.toLowerCase();
       final id = d.id.toLowerCase();
-      return name.contains(_searchText) || id.contains(_searchText);
+      final nameFromDb = _allowedDevices[id]?.toLowerCase() ?? "";
+      return nameFromDb.contains(_searchText) || id.contains(_searchText);
     }).toList();
   }
 
@@ -94,16 +120,18 @@ class _BleScannerPageState extends State<BleScannerPage> {
                     itemCount: _filteredDevices.length,
                     itemBuilder: (context, index) {
                       final d = _filteredDevices[index];
+                      final name =
+                          _allowedDevices[d.id.toLowerCase()] ?? "Unnamed";
                       return ListTile(
                         leading: const Icon(Icons.bluetooth),
-                        title: Text(d.name.isNotEmpty ? d.name : "Unnamed"),
+                        title: Text(name),
                         subtitle: Text("MAC: ${d.id} | RSSI: ${d.rssi}"),
                       );
                     },
                   ),
           ),
         ],
-),
-);
-}
+      ),
+    );
+  }
 }

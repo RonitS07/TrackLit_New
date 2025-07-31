@@ -60,7 +60,7 @@ class BLEForegroundService : Service() {
         notificationManager.createNotificationChannel(channel)
 
         val notification = NotificationCompat.Builder(this, channelId)
-            .setContentTitle("Tracking nearby BLE devices")
+            .setContentTitle("Tracking nearby Tracklit Devices")
             .setSmallIcon(R.mipmap.ic_launcher)
             .setPriority(NotificationCompat.PRIORITY_LOW)
             .build()
@@ -107,15 +107,14 @@ class BLEForegroundService : Service() {
         override fun onScanResult(callbackType: Int, result: ScanResult?) {
             result?.let {
                 val mac = it.device.address
-                val name = it.device.name ?: "unknown"
                 val rssi = it.rssi
 
-                Log.d(TAG, "Scan result received - MAC: $mac, RSSI: $rssi, Name: $name")
+                Log.d(TAG, "Scan result received - MAC: $mac, RSSI: $rssi")
 
                 if (!devicesSeen.contains(mac)) {
                     devicesSeen.add(mac)
                     Log.d(TAG, "New device detected, logging to Firestore")
-                    logToFirestore(mac, rssi, name)
+                    logToFirestore(mac, rssi)
                 } else {
                     Log.d(TAG, "Duplicate device in current scan cycle: $mac")
                 }
@@ -127,34 +126,50 @@ class BLEForegroundService : Service() {
         }
     }
 
-    private fun logToFirestore(mac: String, rssi: Int, name: String) {
-        Log.d(TAG, "Attempting to log device $mac to Firestore")
+    private fun logToFirestore(mac: String, rssi: Int) {
+        Log.d(TAG, "Checking if device $mac exists in devices collection before logging")
 
-        val fusedLocation = LocationServices.getFusedLocationProviderClient(this)
-        fusedLocation.lastLocation
-            .addOnSuccessListener { location: Location? ->
-                val log = hashMapOf(
-                    "mac_id" to mac,
-                    "device_name" to name,
-                    "rssi" to rssi,
-                    "timestamp" to Date(),
-                    "latitude" to location?.latitude,
-                    "longitude" to location?.longitude
-                )
+        // First check if the device exists in the devices collection
+        firestore.collection("devices")
+            .whereEqualTo("mac_id", mac)
+            .get()
+            .addOnSuccessListener { documents ->
+                Log.d(TAG,"Received Documents : $documents")
+                if (!documents.isEmpty) {
+                    Log.d(TAG, "Device $mac found in devices collection, proceeding to log")
+                    
+                    // Device exists, now get location and log to device_logs
+                    val fusedLocation = LocationServices.getFusedLocationProviderClient(this)
+                    fusedLocation.lastLocation
+                        .addOnSuccessListener { location: Location? ->
+                            val log = hashMapOf(
+                                "mac_id" to mac,
+                                "rssi" to rssi,
+                                "timestamp" to Date(),
+                                "latitude" to location?.latitude,
+                                "longitude" to location?.longitude
+                            )
 
-                Log.d(TAG, "Firestore log object created: $log")
+                            Log.d(TAG, "Firestore log object created: $log")
 
-                firestore.collection("device_logs")
-                    .add(log)
-                    .addOnSuccessListener {
-                        Log.d(TAG, "Logged $mac to Firestore successfully")
-                    }
-                    .addOnFailureListener {
-                        Log.e(TAG, "Failed logging $mac to Firestore", it)
-                    }
+                            firestore.collection("device_logs")
+                                .add(log)
+                                .addOnSuccessListener {
+                                    Log.d(TAG, "Logged $mac to device_logs collection successfully")
+                                }
+                                .addOnFailureListener {
+                                    Log.e(TAG, "Failed logging $mac to device_logs collection", it)
+                                }
+                        }
+                        .addOnFailureListener {
+                            Log.e(TAG, "Failed to get location for $mac", it)
+                        }
+                } else {
+                    Log.d(TAG, "Device $mac not found in devices collection, skipping log")
+                }
             }
-            .addOnFailureListener {
-                Log.e(TAG, "Failed to get location for $mac", it)
+            .addOnFailureListener { exception ->
+                Log.e(TAG, "Failed to check device $mac in devices collection", exception)
             }
     }
 
