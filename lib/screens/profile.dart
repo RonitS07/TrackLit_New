@@ -1,5 +1,4 @@
 import 'dart:io';
-
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:firebase_auth/firebase_auth.dart';
@@ -71,7 +70,7 @@ class _ProfilePageState extends State<ProfilePage> {
   Future<void> _logout() async {
     await FirebaseAuth.instance.signOut();
     if (context.mounted) {
-      Navigator.pushNamedAndRemoveUntil(context, '/login', (_) => false);
+      Navigator.pushNamedAndRemoveUntil(context, '/onboarding', (_) => false);
     }
   }
 
@@ -177,7 +176,7 @@ class _ProfilePageState extends State<ProfilePage> {
       keyboardType: keyboardType,
       enabled: enabled,
       style: TextStyle(
-        color: enabled ? Colors.black54 : Colors.black, // 🔁 Swapped here
+        color: enabled ? Colors.black : Colors.black87,
       ),
       decoration: InputDecoration(
         labelText: label,
